@@ -6,6 +6,8 @@ A customer files a claim. A Python service analyzes it in a few seconds (categor
 
 ![A late laptop claim is rejected by the policy, the customer asks for a review, and an agent approves it](docs/images/returnflow-preview.webp)
 
+https://github.com/user-attachments/assets/7480df8e-65ae-45c9-bf25-664234be6468
+
 | Part | Folder | Stack |
 |---|---|---|
 | Web and mobile app (installable PWA) | `returnflow-web` | React, TypeScript, Vite, Tailwind, TanStack Query, Recharts |
