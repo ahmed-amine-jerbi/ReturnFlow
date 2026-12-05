@@ -39,6 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(() => {
     tokenStore.clear()
     localStorage.removeItem(USER_KEY)
+    // The tab in the hash belongs to this user's role; the next user starts on their own default tab.
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
     setUser(null)
   }, [])
 
