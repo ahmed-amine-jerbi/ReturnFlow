@@ -65,10 +65,9 @@ browser ──> nginx (web, :8080) ──/api──> ASP.NET Core API ──> Po
 
 ## 6. Conventions
 
-Rules: `CLAUDE.md`. Skills: `review-ready-code`, `human-interface`, `feature-docs`, `dev-pipeline`
-(in `.claude/skills/`). Language conventions: PascalCase members in C#, camelCase in TS, and
-snake_case in Python except the Pydantic schemas, which currently use camelCase field names to
-match the JSON contract.
+Language conventions: PascalCase members in C#, camelCase in TS, and snake_case in Python,
+except the Pydantic schemas, which currently use camelCase field names to match the JSON
+contract.
 
 ## 7. Glossary
 
