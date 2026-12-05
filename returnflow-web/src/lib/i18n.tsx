@@ -147,10 +147,14 @@ const translations: Record<Language, Messages> = {
     'ai.routing': 'Routing:',
     'ai.riskLabel': 'AI risk',
     'ai.reason.amount': 'High claimed amount ({amount})',
-    'ai.reason.rejected': '{count} earlier claim(s) were rejected',
-    'ai.reason.previous': '{count} earlier claims from this customer',
-    'ai.reason.recent': '{count} other claim(s) in the last 30 days',
-    'ai.reason.newAccount': 'New account ({count} day(s) old)',
+    'ai.reason.rejected.one': '{count} earlier claim was rejected',
+    'ai.reason.rejected.other': '{count} earlier claims were rejected',
+    'ai.reason.previous.one': '{count} earlier claim from this customer',
+    'ai.reason.previous.other': '{count} earlier claims from this customer',
+    'ai.reason.recent.one': '{count} other claim in the last 30 days',
+    'ai.reason.recent.other': '{count} other claims in the last 30 days',
+    'ai.reason.newAccount.one': 'New account ({count} day old)',
+    'ai.reason.newAccount.other': 'New account ({count} days old)',
     'ai.reason.short': 'Very short description',
     'ai.route.disabled': 'Automation is switched off',
     'ai.route.outsideWindow': 'Purchased {days} days ago, outside the {window}-day return window',
@@ -350,10 +354,14 @@ const translations: Record<Language, Messages> = {
     'ai.routing': 'Orientation :',
     'ai.riskLabel': 'Risque IA',
     'ai.reason.amount': 'Montant réclamé élevé ({amount})',
-    'ai.reason.rejected': '{count} réclamation(s) précédente(s) rejetée(s)',
-    'ai.reason.previous': '{count} réclamation(s) précédente(s) de ce client',
-    'ai.reason.recent': '{count} autre(s) réclamation(s) au cours des 30 derniers jours',
-    'ai.reason.newAccount': 'Nouveau compte ({count} jour(s))',
+    'ai.reason.rejected.one': '{count} réclamation précédente rejetée',
+    'ai.reason.rejected.other': '{count} réclamations précédentes rejetées',
+    'ai.reason.previous.one': '{count} réclamation précédente de ce client',
+    'ai.reason.previous.other': '{count} réclamations précédentes de ce client',
+    'ai.reason.recent.one': '{count} autre réclamation au cours des 30 derniers jours',
+    'ai.reason.recent.other': '{count} autres réclamations au cours des 30 derniers jours',
+    'ai.reason.newAccount.one': 'Nouveau compte ({count} jour)',
+    'ai.reason.newAccount.other': 'Nouveau compte ({count} jours)',
     'ai.reason.short': 'Description très courte',
     'ai.route.disabled': 'Automatisation désactivée',
     'ai.route.outsideWindow': 'Achat datant de {days} jours, au-delà du délai de retour de {window} jours',
@@ -552,10 +560,14 @@ const translations: Record<Language, Messages> = {
     'ai.routing': 'Weiterleitung:',
     'ai.riskLabel': 'KI-Risiko',
     'ai.reason.amount': 'Hoher Reklamationsbetrag ({amount})',
-    'ai.reason.rejected': '{count} frühere Reklamation(en) abgelehnt',
-    'ai.reason.previous': '{count} frühere Reklamation(en) dieses Kunden',
-    'ai.reason.recent': '{count} weitere Reklamation(en) in den letzten 30 Tagen',
-    'ai.reason.newAccount': 'Neues Konto ({count} Tage alt)',
+    'ai.reason.rejected.one': '{count} frühere Reklamation abgelehnt',
+    'ai.reason.rejected.other': '{count} frühere Reklamationen abgelehnt',
+    'ai.reason.previous.one': '{count} frühere Reklamation dieses Kunden',
+    'ai.reason.previous.other': '{count} frühere Reklamationen dieses Kunden',
+    'ai.reason.recent.one': '{count} weitere Reklamation in den letzten 30 Tagen',
+    'ai.reason.recent.other': '{count} weitere Reklamationen in den letzten 30 Tagen',
+    'ai.reason.newAccount.one': 'Neues Konto ({count} Tag alt)',
+    'ai.reason.newAccount.other': 'Neues Konto ({count} Tage alt)',
     'ai.reason.short': 'Sehr kurze Beschreibung',
     'ai.route.disabled': 'Automatisierung ist deaktiviert',
     'ai.route.outsideWindow': 'Kauf vor {days} Tagen, außerhalb der Rückgabefrist von {window} Tagen',
@@ -638,14 +650,16 @@ function initialLanguage(): Language {
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(initialLanguage)
-  const t = useMemo<I18nValue['t']>(
-    () =>
-      (key, values = {}) => {
-        const message = translations[language][key] ?? translations.en[key] ?? key
-        return message.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? `{${name}}`))
-      },
-    [language],
-  )
+  const t = useMemo<I18nValue['t']>(() => {
+    const pluralRules = new Intl.PluralRules(language)
+    const lookup = (key: string): string | undefined => translations[language][key] ?? translations.en[key]
+    return (key, values = {}) => {
+      const pluralForm =
+        typeof values.count === 'number' && pluralRules.select(values.count) === 'one' ? 'one' : 'other'
+      const message = lookup(`${key}.${pluralForm}`) ?? lookup(key) ?? key
+      return message.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? `{${name}}`))
+    }
+  }, [language])
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -669,10 +683,10 @@ export function useI18n() {
 export function translateAnalysisText(text: string, t: Translator): string {
   const matches: [RegExp, string, (match: RegExpMatchArray) => Record<string, string | number>][] = [
     [/^High claimed amount \((.+)\)$/, 'ai.reason.amount', (m) => ({ amount: m[1] })],
-    [/^(\d+) earlier claim\(s\) were rejected$/, 'ai.reason.rejected', (m) => ({ count: m[1] })],
-    [/^(\d+) earlier claims from this customer$/, 'ai.reason.previous', (m) => ({ count: m[1] })],
-    [/^(\d+) other claim\(s\) in the last 30 days$/, 'ai.reason.recent', (m) => ({ count: m[1] })],
-    [/^New account \((\d+) day\(s\) old\)$/, 'ai.reason.newAccount', (m) => ({ count: m[1] })],
+    [/^(\d+) earlier claims? (?:was|were) rejected$/, 'ai.reason.rejected', (m) => ({ count: Number(m[1]) })],
+    [/^(\d+) earlier claims? from this customer$/, 'ai.reason.previous', (m) => ({ count: Number(m[1]) })],
+    [/^(\d+) other claims? in the last 30 days$/, 'ai.reason.recent', (m) => ({ count: Number(m[1]) })],
+    [/^New account \((\d+) days? old\)$/, 'ai.reason.newAccount', (m) => ({ count: Number(m[1]) })],
     [/^Very short description$/, 'ai.reason.short', () => ({})],
     [/^Automation is switched off$/, 'ai.route.disabled', () => ({})],
     [

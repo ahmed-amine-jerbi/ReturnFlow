@@ -38,6 +38,11 @@ def risk_feature_row(req: AnalyzeRequest, category: str, description_words: int)
     return np.array([row], dtype=float)
 
 
+def plural(count: float, one: str, other: str) -> str:
+    whole = int(count)
+    return (one if whole == 1 else other).format(count=whole)
+
+
 class ClaimAnalyzer:
     """Classifies what a claim is about and scores how risky it is. It never decides; the API's policy does."""
 
@@ -87,10 +92,26 @@ class ClaimAnalyzer:
 
         labels = {
             "amount": lambda: f"High claimed amount ({raw['amount']:.0f})",
-            "previous_rejected": lambda: f"{int(raw['previous_rejected'])} earlier claim(s) were rejected",
-            "previous_claims": lambda: f"{int(raw['previous_claims'])} earlier claims from this customer",
-            "claims_last_30d": lambda: f"{int(raw['claims_last_30d'])} other claim(s) in the last 30 days",
-            "account_age_days": lambda: f"New account ({int(raw['account_age_days'])} day(s) old)",
+            "previous_rejected": lambda: plural(
+                raw["previous_rejected"],
+                "{count} earlier claim was rejected",
+                "{count} earlier claims were rejected",
+            ),
+            "previous_claims": lambda: plural(
+                raw["previous_claims"],
+                "{count} earlier claim from this customer",
+                "{count} earlier claims from this customer",
+            ),
+            "claims_last_30d": lambda: plural(
+                raw["claims_last_30d"],
+                "{count} other claim in the last 30 days",
+                "{count} other claims in the last 30 days",
+            ),
+            "account_age_days": lambda: plural(
+                raw["account_age_days"],
+                "New account ({count} day old)",
+                "New account ({count} days old)",
+            ),
             "description_words": lambda: "Very short description",
         }
         reasons: list[str] = []
