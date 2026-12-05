@@ -101,8 +101,16 @@ public static class DemoDataSeeder
 
             var reasons = new List<string>();
             if (amount > 250) reasons.Add($"High claimed amount ({amount:0})");
-            if (risk > 0.45) reasons.Add($"{rng.Next(1, 4)} other claim(s) in the last 30 days");
-            if (risk > 0.6) reasons.Add($"{rng.Next(1, 3)} earlier claim(s) were rejected");
+            if (risk > 0.45)
+            {
+                var recentClaims = rng.Next(1, 4);
+                reasons.Add(recentClaims == 1 ? "1 other claim in the last 30 days" : $"{recentClaims} other claims in the last 30 days");
+            }
+            if (risk > 0.6)
+            {
+                var rejectedClaims = rng.Next(1, 3);
+                reasons.Add(rejectedClaims == 1 ? "1 earlier claim was rejected" : $"{rejectedClaims} earlier claims were rejected");
+            }
 
             var analysis = new AiAnalysis
             {

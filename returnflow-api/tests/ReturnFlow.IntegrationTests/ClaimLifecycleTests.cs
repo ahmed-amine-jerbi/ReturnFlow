@@ -100,7 +100,7 @@ public class ClaimLifecycleTests(ApiFixture api)
     public async Task AiReasons_AreStoredAsAList()
     {
         var (owner, _) = await api.CreateSignedInUserAsync(Role.Customer);
-        string[] reasons = ["High claimed amount (850)", "New account (5 day(s) old)"];
+        string[] reasons = ["High claimed amount (850)", "New account (5 days old)"];
         var claim = await api.CreateClaimAsync(owner.Id, c => c.ApplyAnalysis("damaged", 0.7, 0.8, reasons, "test"));
 
         await using var db = api.CreateDbContext();

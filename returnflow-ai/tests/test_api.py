@@ -74,6 +74,24 @@ def test_risky_history_raises_the_risk_score_with_reasons(client):
     assert len(r["reasons"]) >= 1
 
 
+@pytest.mark.parametrize(
+    ("count", "expected"),
+    [
+        (1, ["1 earlier claim was rejected", "1 other claim in the last 30 days"]),
+        (3, ["3 earlier claims were rejected", "3 other claims in the last 30 days"]),
+    ],
+)
+def test_reasons_agree_with_the_number_of_claims(client, count, expected):
+    r = analyze(
+        client,
+        description="broken",
+        amountRequested=850,
+        history={"previousClaims": count, "previousRejected": count, "accountAgeDays": 400, "claimsLast30Days": count},
+    )
+
+    assert set(expected) <= set(r["reasons"])
+
+
 def test_response_describes_the_claim_and_never_carries_a_decision(client):
     r = analyze(client)
 
