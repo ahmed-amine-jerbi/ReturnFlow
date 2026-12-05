@@ -153,5 +153,3 @@ See the refactor audit (2026-11-26). Short list:
 - A text model that understands meaning (for example an LLM) would automate more claims at the same
   accuracy. Worth it? It needs an API key and costs per claim.
 - Photo evidence: classify uploaded photos (damage, signs of misuse) with a vision model.
-- `docs/bpmn/returns-process.svg` must be re-exported from the updated `.bpmn` (labels for the
-  not-covered rejection).
