@@ -69,8 +69,6 @@ The same process, with the rules in the same order as `DecisionPolicy.cs`, is mo
 
 ![BPMN model of the returns process: customer, API, AI service and agent lanes](docs/bpmn/returns-process.svg)
 
-The image is an older export: its policy note still shows the first thresholds (amount over 150, confidence under 0.70) and lacks the not-covered and unreadable rejections. The `.bpmn` file is current.
-
 ## KPIs
 
 `GET /api/stats?range=d1|d7|lifetime` (managers and admins). D1 and D7 are compared with the period of the same length just before.
