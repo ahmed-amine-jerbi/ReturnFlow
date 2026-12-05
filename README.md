@@ -4,6 +4,8 @@ Returns and claims management where the AI advises, plain-code rules decide, and
 
 A customer files a claim. A Python service analyzes it in a few seconds (category, risk, reasons), then a policy written in C# either settles it automatically or sends it to an agent. Customers can always ask for a human review, and managers get KPIs for D1, D7 and lifetime.
 
+![A late laptop claim is rejected by the policy, the customer asks for a review, and an agent approves it](docs/images/returnflow-preview.webp)
+
 | Part | Folder | Stack |
 |---|---|---|
 | Web and mobile app (installable PWA) | `returnflow-web` | React, TypeScript, Vite, Tailwind, TanStack Query, Recharts |
@@ -54,6 +56,11 @@ The AI only describes a claim: one of ten categories, how sure it is, a risk sco
 
 Coverage lists and thresholds live in `appsettings.json` under `Policy`.
 
+<p>
+  <img alt="An agent's decision panel for an escalated claim: the AI's category, confidence and risk score, the reason it was routed to a person, a comment box, and Reject and Approve." src="docs/images/returnflow-agent-decision.png" width="49%">
+  <img alt="The customer's view of a laptop claim: its timeline from automatic rejection to the review request and the agent's approval, and how the AI saw it." src="docs/images/returnflow-customer-claim.png" width="49%">
+</p>
+
 ### BPMN model
 
 The same process, with the rules in the same order as `DecisionPolicy.cs`, is modelled in BPMN 2.0 in [docs/bpmn/returns-process.bpmn](docs/bpmn/returns-process.bpmn). Open it in [Camunda Modeler](https://camunda.com/download/modeler/) or at [demo.bpmn.io](https://demo.bpmn.io).
@@ -75,6 +82,8 @@ The image is an older export: its policy note still shows the first thresholds (
 | Approval rate, approved amount | Outcomes of the decisions |
 | Time to decision | Average from filing to decision, automatic vs human |
 | Backlog | Claims waiting for an agent or for the AI right now |
+
+![The manager's KPI page: a written recap of the last 7 days and tiles for claims processed, automation rate and time to decision](docs/images/returnflow-kpis.png)
 
 ## The AI model, honestly
 
