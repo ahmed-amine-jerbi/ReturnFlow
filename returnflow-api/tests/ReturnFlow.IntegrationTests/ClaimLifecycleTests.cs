@@ -78,6 +78,20 @@ public class ClaimLifecycleTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task RequestingAReview_ReturnsWhenItWasRequested()
+    {
+        var (owner, customer) = await api.CreateSignedInUserAsync(Role.Customer);
+        var claim = await api.CreateClaimAsync(owner.Id, c => c.DecideAutomatically(DecisionOutcome.Rejected, "Outside the return window"));
+
+        var response = await customer.PostAsync($"/api/claims/{claim.Id}/request-review", null);
+        var reviewed = await response.Content.ReadFromJsonAsync<ClaimResponse>(ApiFixture.Json);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(ProcessingState.HumanReviewRequested, reviewed!.Processing);
+        Assert.NotNull(reviewed.ReviewRequestedAt);
+    }
+
+    [Fact]
     public async Task SavingAClaimThatChangedSinceItWasLoaded_Fails()
     {
         var (owner, _) = await api.CreateSignedInUserAsync(Role.Customer);

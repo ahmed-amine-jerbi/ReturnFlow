@@ -37,11 +37,12 @@ export function ClaimTimeline({ claim }: { claim: Claim }) {
     // An automatic decision that a person asked to have reviewed is followed by a review step.
     const next = claim.history[i + 1]
     if (d.decidedBy === 'Auto' && claim.humanReviewRequested && (next || claim.processing === 'HumanReviewRequested')) {
-      steps.push(
-        next
-          ? { key: `review-${d.id}`, title: t('timeline.reviewRequested'), tone: 'info' }
-          : { key: `review-${d.id}`, title: t('timeline.reviewWaiting'), tone: 'pending' },
-      )
+      steps.push({
+        key: `review-${d.id}`,
+        title: next ? t('timeline.reviewRequested') : t('timeline.reviewWaiting'),
+        at: claim.reviewRequestedAt ?? undefined,
+        tone: next ? 'info' : 'pending',
+      })
     }
   })
 

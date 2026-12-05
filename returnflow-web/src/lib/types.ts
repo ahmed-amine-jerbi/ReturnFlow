@@ -34,6 +34,7 @@ export interface Claim {
   processing: Processing
   routingReason: string | null
   humanReviewRequested: boolean
+  reviewRequestedAt: string | null
   createdAt: string
   aiCategory: string | null
   aiRiskScore: number | null

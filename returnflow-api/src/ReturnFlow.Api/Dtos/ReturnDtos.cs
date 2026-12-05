@@ -61,6 +61,7 @@ public class ClaimResponse
     public ProcessingState Processing { get; init; }
     public string? RoutingReason { get; init; }
     public bool HumanReviewRequested { get; init; }
+    public DateTime? ReviewRequestedAt { get; init; }
     public DateTime CreatedAt { get; init; }
 
     public string? AiCategory { get; init; }
@@ -89,6 +90,7 @@ public class ClaimResponse
             Processing = c.Processing,
             RoutingReason = c.RoutingReason,
             HumanReviewRequested = c.HumanReviewRequested,
+            ReviewRequestedAt = c.ReviewRequestedAt,
             CreatedAt = c.CreatedAt,
             AiCategory = c.AiCategory,
             AiRiskScore = c.AiRiskScore,
